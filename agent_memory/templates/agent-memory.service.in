@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh shared Markdown memory
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=@EXEC@
+TimeoutStartSec=infinity

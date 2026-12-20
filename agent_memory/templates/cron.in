@@ -1,0 +1,2 @@
+# User crontab; only install one scheduler.
+*/@MINUTES@ * * * * @EXEC@

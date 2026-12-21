@@ -12,9 +12,9 @@ from contextlib import redirect_stderr
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
 
-from agent_memory import cli, snapshot
-from agent_memory.adapters import backends, cc_connect, harness, schedule
-from agent_memory.storage import atomic, read
+from kotatsu import cli, snapshot
+from kotatsu.adapters import backends, cc_connect, harness, schedule
+from kotatsu.storage import atomic, read
 from .base import Case, ROOT
 
 
@@ -58,7 +58,7 @@ class HarnessTests(Case):
     def test_agy_checkpoint_resume_and_steps(self):
         cfg = self.cfg
         cfg.budget["agy_chunk"] = 50
-        self.assertEqual(set(self.hooks("c")["agent-memory"]), {"SessionStart", "PreInvocation"})
+        self.assertEqual(set(self.hooks("c")["kotatsu"]), {"SessionStart", "PreInvocation"})
         transcript = self.root / "transcript.jsonl"
         event = dict(self.event("c"), conversationId="fake", transcriptPath=str(transcript),
                      initialNumSteps=7, hookEventName="SessionStart")
@@ -80,7 +80,7 @@ class HarnessTests(Case):
         self.assertTrue(invoke())
 
     def test_plugin_contract(self):
-        js = read(self.cfg.output / "d/agent-memory.js")
+        js = read(self.cfg.output / "d/kotatsu.js")
         self.assertIn('ctx.session.hook("context"', js)
         self.assertNotIn("__ARGV__", js)
         self.assertIn("execFileSync", js)
@@ -88,7 +88,7 @@ class HarnessTests(Case):
     @unittest.skipUnless(shutil.which("node"), "optional JS runtime")
     def test_real_plugin_in_mock_context(self):
         js = self.root / "plugin.mjs"
-        js.write_text(read(self.cfg.output / "d/agent-memory.js"))
+        js.write_text(read(self.cfg.output / "d/kotatsu.js"))
         script = """
 import plugin from "./plugin.mjs"
 let callback
@@ -109,8 +109,8 @@ console.log(JSON.stringify(event))
     def test_schedule_and_cli(self):
         schedule.emit(self.cfg)
         out = self.cfg.output / "schedule"
-        self.assertIn("Asia/Shanghai", read(out / "agent-memory.timer"))
-        self.assertIn('"tick"', read(out / "agent-memory.service"))
+        self.assertIn("Asia/Shanghai", read(out / "kotatsu.timer"))
+        self.assertIn('"tick"', read(out / "kotatsu.service"))
         self.assertEqual(shlex.split(read(out / "cron").splitlines()[-1])[5:],
                          self.cfg.command + ["tick"])
         for mode in ("init", "index", "build", "render", "tick", "force"):

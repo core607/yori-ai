@@ -3,8 +3,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from agent_memory import knowledge
-from agent_memory.config import Config
+from kotatsu import knowledge
+from kotatsu.config import Config
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/multi-agent-cc-connect.toml"

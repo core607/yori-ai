@@ -1,7 +1,7 @@
 from datetime import timedelta
 
-from agent_memory import chat, knowledge, snapshot
-from agent_memory.storage import atomic, read, sha
+from kotatsu import chat, knowledge, snapshot
+from kotatsu.storage import atomic, read, sha
 from .base import Case
 
 
@@ -39,7 +39,7 @@ class CoreTests(Case):
     def test_window_checksum_and_mask(self):
         cfg = self.cfg
         daily = cfg.logs / str(self.day) / "summary.md"
-        atomic(daily, "<!-- agent-memory {} -->\n开头 PRIVATE-123" + "日" * 5000 + "日尾")
+        atomic(daily, "<!-- kotatsu {} -->\n开头 PRIVATE-123" + "日" * 5000 + "日尾")
         atomic(cfg.logs / str(self.day - timedelta(days=6)) / "summary.md", "短条目")
         atomic(cfg.logs / str(self.day - timedelta(days=7)) / "summary.md", "过期")
         for n in (0, 1, 8, 9):
@@ -50,7 +50,7 @@ class CoreTests(Case):
         self.assertLessEqual(len(text), 1200)
         for expected in ("开头", "日尾", "短条目", "周次1", "周次8", "周尾", "已遮盖", "已截取"):
             self.assertIn(expected, text)
-        for bad in ("PRIVATE", "agent-memory", "过期", "周次0", "周次9"):
+        for bad in ("PRIVATE", "kotatsu", "过期", "周次0", "周次9"):
             self.assertNotIn(bad, text)
         body, footer = text.rsplit("【", 1)
         self.assertEqual(footer, "共享记忆结束·" + sha(body.encode())[:10] + "】\n")

@@ -1,4 +1,6 @@
-# agent-memory
+# kotatsu
+
+> 名字取自被炉（こたつ）：几个助手围坐在同一张被炉边，各自带着自己的性格，共享同一份记忆。
 
 让多个助手共享**同一份可查证的工作记忆**，而不是互相复制整个会话。当前事实和待办由人维护，流水只追加，模型只写摘要；换客户端、恢复会话或压缩上下文时，按预算注入最近的资料。不同助手可以保留各自的名字和人设。
 
@@ -12,17 +14,17 @@
 umask 077
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-mkdir -p "$HOME/.agent-memory-demo"
-cfg="$HOME/.agent-memory-demo/config.toml"
+mkdir -p "$HOME/.kotatsu-demo"
+cfg="$HOME/.kotatsu-demo/config.toml"
 cp -n examples/multi-agent-cc-connect.toml "$cfg"
-.venv/bin/agent-memory -c "$cfg" init
-.venv/bin/agent-memory -c "$cfg" index
-.venv/bin/agent-memory -c "$cfg" build
-.venv/bin/agent-memory -c "$cfg" render
-.venv/bin/agent-memory -c "$cfg" snapshot
+.venv/bin/kotatsu -c "$cfg" init
+.venv/bin/kotatsu -c "$cfg" index
+.venv/bin/kotatsu -c "$cfg" build
+.venv/bin/kotatsu -c "$cfg" render
+.venv/bin/kotatsu -c "$cfg" snapshot
 ```
 
-系统 Python 已有 PyYAML 时，也可直接将上面的 `.venv/bin/agent-memory` 换成 `python3 memory.py`。生成的钩子用同一 Python 的隔离模式运行；不要仅把 PyYAML 装在用户 site 目录。以上步骤不调用模型、不安装钩子、不启用调度。最后应看到示例规则、概况、待办、目录和末尾校验码。真实快照含私有资料，不要输出到公共日志。
+系统 Python 已有 PyYAML 时，也可直接将上面的 `.venv/bin/kotatsu` 换成 `python3 memory.py`。生成的钩子用同一 Python 的隔离模式运行；不要仅把 PyYAML 装在用户 site 目录。以上步骤不调用模型、不安装钩子、不启用调度。最后应看到示例规则、概况、待办、目录和末尾校验码。真实快照含私有资料，不要输出到公共日志。
 
 打开仓库外的 [配置副本](examples/multi-agent-cc-connect.toml)，按需删减助手、填写工作目录、模型和路径。相对路径从配置文件所在目录解析，支持 `~`。示例中的模型、项目、助手、路径和域名都是占位符。不要直接以仓库里的示例作为运行配置。
 
@@ -41,7 +43,7 @@ cp -n examples/multi-agent-cc-connect.toml "$cfg"
 ## 目录和数据约定
 
 ```text
-agent_memory/
+kotatsu/
   config.py  storage.py             配置、模板默认值、锁、原子写
   chat.py  knowledge.py             记录格式、知识目录
   digest.py  snapshot.py            增量、封存、预算、提示词
@@ -100,7 +102,7 @@ updated: 2030-01-07
 | Claude Code | `~/.claude/CLAUDE.md` | 将 `out/a/hooks.json` 的 SessionStart 项合入 `~/.claude/settings.json` 的 `hooks.SessionStart` |
 | Codex | `~/.codex/AGENTS.md` | 将 `out/b/hooks.json` 的 SessionStart 项合入 `~/.codex/hooks.json`，核对工作目录并完成信任审查 |
 | Antigravity（agy） | `~/.gemini/GEMINI.md` | 将 `out/c/hooks.json` 的顶层命名组加入 `~/.gemini/config/hooks.json` |
-| OpenCode | `~/.config/opencode/AGENTS.md` | 仅在目标项目的 `.opencode/plugins/` 下放置 `out/d/agent-memory.js` |
+| OpenCode | `~/.config/opencode/AGENTS.md` | 仅在目标项目的 `.opencode/plugins/` 下放置 `out/d/kotatsu.js` |
 
 - **Claude Code**：单钩子长输出会截断。按快照上限动态生成多个命令，默认五段、每段正文最多 7900 字符，另加短序号；保留顺序和所有命令。覆盖 startup、resume、compact、clear。配置了 cwd 时仅精确匹配。
 - **Codex**：额外覆盖 fork，设置 `additionalContextLimit`，只在配置的 cwd 注入。用 [Codex 的 /hooks](https://developers.openai.com/codex/hooks/) 检查来源、命令和定义，审阅后信任，确认状态为 trusted；也可通过匹配版本的 app-server 检查状态。信任绑定实际钩子定义哈希，路径或定义变化要重新审查，不复制别处的哈希，不自动授信。
@@ -113,7 +115,7 @@ updated: 2030-01-07
 
 1. 按示例设置 `cc_connect.projects` 及 `routes`。例如 `project-a-secondary` 映射到 Assistant A 和 beta；可用 `ids_env` 指定本机环境变量名做额外分流。未知助手不写入。
 2. 运行 `render`，将 `out/cc-connect.toml` 中两个 `[[hooks]]` 合并进自己的配置，订阅 `message.received` 和 `message.sent`。命令读取 `CC_HOOK_EVENT/CONTENT/PROJECT/USER_ID/SESSION_KEY`（均带 `CC_HOOK_` 前缀），不把正文放进命令行。
-3. 收到 `/new` 时在对应渠道开新段。开启 `force` 后，新段和配置的切换命令可异步请求增量。若客户端在事件前拦截 `/use`，从外部切换成功回调异步运行 `agent-memory -c 配置路径 force`，按需取 `primer 渠道ID` 的结果给新会话。适配器不管理账号、切换服务或发送消息。不用此来源时删除整个 `cc_connect` 表及子表。
+3. 收到 `/new` 时在对应渠道开新段。开启 `force` 后，新段和配置的切换命令可异步请求增量。若客户端在事件前拦截 `/use`，从外部切换成功回调异步运行 `kotatsu -c 配置路径 force`，按需取 `primer 渠道ID` 的结果给新会话。适配器不管理账号、切换服务或发送消息。不用此来源时删除整个 `cc_connect` 表及子表。
 
 ## 换模型、语言和遮盖规则
 
@@ -125,14 +127,14 @@ updated: 2030-01-07
 | `opencode` | `provider`、`service_file` 指向原生服务状态文件。仅连接显式端口的回环 HTTP，调用 `/api/experimental/generate/text`，不建聊天会话。可用 `warmup` 先运行 `opencode_bin api model.list`；启动阶段 404 会重读状态重试一次。 |
 | `openai` | `base_url` 包含版本前缀（如 `/v1`），程序追加 `/chat/completions`，读取非流式首条消息。远端要求 HTTPS，回环 IP 可用 HTTP，不跟随跳转。只配置 `key_env` 的变量名，值由运行环境注入。 |
 
-模板见 `[templates]` 和 `agent_memory/config.py` 的 `TEXT`。改 `language` 控制模型语言，改 `headings` 控制三段标题；其他文案可逐项覆盖。模板按命名占位符展开，字面花括号写双份。输出要求三个非空二级标题段、日摘要含分段名和时间、周摘要含日期路径，否则保留旧版。日志只报阶段、日期或错误类型，不打印请求体、响应体或凭据。
+模板见 `[templates]` 和 `kotatsu/config.py` 的 `TEXT`。改 `language` 控制模型语言，改 `headings` 控制三段标题；其他文案可逐项覆盖。模板按命名占位符展开，字面花括号写双份。输出要求三个非空二级标题段、日摘要含分段名和时间、周摘要含日期路径，否则保留旧版。日志只报阶段、日期或错误类型，不打印请求体、响应体或凭据。
 
 `redaction.patterns` 是按顺序应用的 Python 正则列表，显式设置即替换默认列表。发送总结资料前、模型输出后、拼快照与静态提示时遮盖。正则会漏报或误伤，不等同于匿名化；原文、知识库、备份、生成文件都应保持私有。模型可能在远端，即使使用本机 CLI。只向允许接收这些资料的服务开放，密钥不要写在配置、命令或仓库中。
 
 ## 调度和验证
 
-- systemd 用户实例：检查 `out/schedule/agent-memory.{service,timer}` 中的绝对路径、时区和命令，放入用户单元目录（通常 `~/.config/systemd/user/`），在目标环境执行 `systemctl --user daemon-reload`、`systemctl --user enable --now agent-memory.timer`。检查服务的凭据环境、CLI 路径和注销后的用户实例策略。定时器支持 Persistent。
-- cron 二选一：将生成的 `out/schedule/cron` 行加入用户 crontab。示意：`*/10 * * * * /path/to/agent-memory -c /path/to/config.toml tick`。cron 按主机时间唤醒，日期判断使用配置时区。两种调度都不需要聊天平台定时功能。
+- systemd 用户实例：检查 `out/schedule/kotatsu.{service,timer}` 中的绝对路径、时区和命令，放入用户单元目录（通常 `~/.config/systemd/user/`），在目标环境执行 `systemctl --user daemon-reload`、`systemctl --user enable --now kotatsu.timer`。检查服务的凭据环境、CLI 路径和注销后的用户实例策略。定时器支持 Persistent。
+- cron 二选一：将生成的 `out/schedule/cron` 行加入用户 crontab。示意：`*/10 * * * * /path/to/kotatsu -c /path/to/config.toml tick`。cron 按主机时间唤醒，日期判断使用配置时区。两种调度都不需要聊天平台定时功能。
 - 测试：在源码根目录运行 `python3 -m unittest discover -v`（使用装有 PyYAML 的解释器）。临时假数据、假 CLI、回环 HTTP、模拟钩子；安装 Node.js 后还会实际加载 JS 插件并验证 context 回调。无需任何模型账号或客户端。
 
 ### 已知限制

@@ -8,7 +8,7 @@ from . import chat
 from .storage import atomic, lock, read, sha
 
 DAY = timedelta(days=1)
-META = re.compile(r"^<!-- (?:agent-memory|cc-digest) (.+) -->$", re.M)
+META = re.compile(r"^<!-- (?:kotatsu|cc-digest) (.+) -->$", re.M)
 
 
 def marks(data):
@@ -39,7 +39,7 @@ def summarize(cfg, generate, mode, label, material, sources):
     )
     reply = generate(instructions + cfg.mask(material)).strip()
     reply = re.sub(r"^\x60{3}(?:markdown|md)?\s*|\s*\x60{3}$", "", reply).strip()
-    if not reply or len(reply) > limit or re.search(r"<!--\s*(agent-memory|cc-digest)", reply):
+    if not reply or len(reply) > limit or re.search(r"<!--\s*(kotatsu|cc-digest)", reply):
         raise ValueError("invalid digest")
     reply = re.sub(r"(\d+(?:\.\d+)?)\s*万\s*(?=tokens?\b)",
                    lambda m: f"{float(m[1]) * 10:g}k ", reply, flags=re.I)
@@ -78,7 +78,7 @@ def dayjob(cfg, generate, day, *, final=False):
         if old and not final:
             body = old + "\n\n---\n\n" + body
         meta = json.dumps(dict(files=current, final=final), separators=(",", ":"))
-        text = f"# {day}\n<!-- agent-memory {meta} -->\n\n{body}\n"
+        text = f"# {day}\n<!-- kotatsu {meta} -->\n\n{body}\n"
         with lock(cfg.logs / ".lock"):
             if final and marks(chat.capture(cfg, day)) != current:
                 return False

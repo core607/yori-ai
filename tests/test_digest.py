@@ -1,7 +1,7 @@
 from datetime import timedelta
 
-from agent_memory import chat, digest
-from agent_memory.storage import lock, read, sha
+from kotatsu import chat, digest
+from kotatsu.storage import lock, read, sha
 from .base import Case, response
 
 
@@ -46,7 +46,7 @@ class DigestTests(Case):
         path = self.add()
         self.run_day()
         summary = path.parent / "summary.md"
-        summary.write_text(read(summary).replace("agent-memory", "cc-digest"))
+        summary.write_text(read(summary).replace("kotatsu", "cc-digest"))
         self.assertFalse(self.run_day())
         chat.append(self.cfg, "alpha", "User", "另起", fresh=True, when=self.now)
         self.run_day(generate=lambda p: response("alpha-2.md 11:30"))
@@ -77,7 +77,7 @@ class DigestTests(Case):
         old = read(path.parent / "summary.md")
         self.add("重试内容")
         for bad in ("", "bad", response("no source"), response("alpha-1.md"),
-                    response(extra="x"*10000), response(extra="<!-- agent-memory {} -->")):
+                    response(extra="x"*10000), response(extra="<!-- kotatsu {} -->")):
             with self.assertRaises(ValueError):
                 self.run_day(generate=lambda p: bad)
             self.assertEqual(read(path.parent / "summary.md"), old)

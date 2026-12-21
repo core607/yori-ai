@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 
 export default {
-  id: "agent-memory",
+  id: "kotatsu",
   async setup(ctx) {
     await ctx.session.hook("context", event => {
       try {

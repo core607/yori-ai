@@ -11,7 +11,7 @@ from .config import Config
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="agent-memory")
+    p = argparse.ArgumentParser(prog="kotatsu")
     p.add_argument("-c", "--config", required=True)
     sub = p.add_subparsers(dest="action", required=True)
     for name in ("init", "index", "snapshot", "build", "render", "tick", "force", "cc-connect"):
@@ -68,5 +68,5 @@ def main():
         return dispatch(Config(args.config), args)
     except Exception as exc:
         # External programs, failed JSON/YAML parsers and HTTP errors may include data.
-        print(f"agent-memory: {args.action}: {type(exc).__name__}", file=sys.stderr)
+        print(f"kotatsu: {args.action}: {type(exc).__name__}", file=sys.stderr)
         return 0 if args.action in ("hook", "cc-connect") else 1

@@ -15,7 +15,7 @@ def emit(cfg):
     systemd = " ".join(json.dumps(x, ensure_ascii=False) for x in cmd)
     systemd = systemd.replace("%", "%%").replace("$", "$$")
     cron = shlex.join(cmd).replace("%", r"\%")
-    for name in ("agent-memory.service", "agent-memory.timer", "cron"):
+    for name in ("kotatsu.service", "kotatsu.timer", "cron"):
         template = read(Path(__file__).parents[1] / "templates" / (name + ".in"))
         text = template.replace("@MINUTES@", str(minutes)).replace("@ZONE@", str(cfg.zone))
         atomic(cfg.output / "schedule" / name,

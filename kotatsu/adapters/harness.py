@@ -17,7 +17,7 @@ def emit(cfg):
             js = read(Path(__file__).parents[1] / "templates/opencode.js")
             plugin = js.replace("__TIMEOUT__", str(1000 * b["hook_timeout"])).replace(
                 "__ARGV__", json.dumps(cfg.command + ["snapshot"]))
-            atomic(folder / "agent-memory.js", plugin)
+            atomic(folder / "kotatsu.js", plugin)
             continue
 
         def command(*args):
@@ -25,7 +25,7 @@ def emit(cfg):
                         command=shlex.join(cfg.command + ["hook", key, *args]))
 
         if kind == "agy":
-            doc = {"agent-memory": {k: [command()] for k in ("SessionStart", "PreInvocation")}}
+            doc = {"kotatsu": {k: [command()] for k in ("SessionStart", "PreInvocation")}}
         else:
             matcher = "startup|resume|compact|clear"
             if kind == "claude":

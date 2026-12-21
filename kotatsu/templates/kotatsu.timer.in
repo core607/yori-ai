@@ -5,7 +5,7 @@ Description=Periodically check for idle conversations
 OnCalendar=*-*-* *:00/@MINUTES@:00 @ZONE@
 AccuracySec=1s
 Persistent=true
-Unit=agent-memory.service
+Unit=kotatsu.service
 
 [Install]
 WantedBy=timers.target

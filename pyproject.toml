@@ -5,9 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kotatsu"
 version = "0.1.0"
-description = "Shared Markdown memory for several coding agents around one kotatsu"
+description = "Yori-Ai: shared Markdown memory for coding assistants"
 requires-python = ">=3.11"
 dependencies = ["PyYAML>=6,<7"]
+
+[project.urls]
+Repository = "https://github.com/core607/yori-ai"
 
 [project.scripts]
 kotatsu = "kotatsu.cli:main"
